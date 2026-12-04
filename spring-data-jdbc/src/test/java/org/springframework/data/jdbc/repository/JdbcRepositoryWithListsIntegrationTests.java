@@ -46,6 +46,7 @@ import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
  * @author Jens Schauder
  * @author Thomas Lang
  * @author Chirag Tailor
+ * @author Hankyu Jang
  */
 @IntegrationTest
 public class JdbcRepositoryWithListsIntegrationTests {
@@ -95,6 +96,30 @@ public class JdbcRepositoryWithListsIntegrationTests {
 				.isNotNull() //
 				.extracting(e -> e.id) //
 				.containsExactlyInAnyOrder(entity.content.get(0).id, entity.content.get(1).id);
+	}
+
+	@Test // GH-2443
+	@EnabledOnFeature(SUPPORTS_GENERATED_IDS_IN_REFERENCED_ENTITIES)
+	void savePreservesListOrderWhenPopulatingGeneratedIds() {
+
+		DummyEntity entity = createDummyEntity();
+		entity.content.addAll(List.of(new Element("a"), new Element("b"), new Element("c")));
+
+		DummyEntity inserted = repository.save(entity);
+
+		assertThat(inserted.content).extracting(Element::content).containsExactly("a", "b", "c");
+		assertThat(inserted.content).extracting(Element::id).doesNotContainNull().doesNotHaveDuplicates();
+		assertThat(repository.findById(inserted.id).orElseThrow().content).containsExactlyElementsOf(inserted.content);
+
+		List<Element> children = new ArrayList<>(inserted.content);
+		children.add(1, new Element("d"));
+		DummyEntity updated = repository.save(new DummyEntity(inserted.id, inserted.name, children));
+
+		assertThat(updated.content).extracting(Element::content).containsExactly("a", "d", "b", "c");
+		assertThat(updated.content.get(1).id).isNotNull();
+		assertThat(updated.content).containsSubsequence(inserted.content.get(0), inserted.content.get(1),
+				inserted.content.get(2));
+		assertThat(repository.findById(updated.id).orElseThrow().content).containsExactlyElementsOf(updated.content);
 	}
 
 	@Test // GH-1159
