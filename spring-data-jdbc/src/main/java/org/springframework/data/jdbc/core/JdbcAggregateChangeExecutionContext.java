@@ -54,6 +54,7 @@ import org.springframework.util.Assert;
  * @author Christoph Strobl
  * @author Sanghun Lee
  * @author Jaeyeon Kim
+ * @author Hankyu Jang
  */
 @SuppressWarnings("rawtypes")
 class JdbcAggregateChangeExecutionContext {
@@ -542,11 +543,11 @@ class JdbcAggregateChangeExecutionContext {
 			Assert.notNull(qualifier, "ListAggregator can't handle a null qualifier");
 
 			int index = (int) qualifier;
-			if (index >= list.size()) {
-				list.add(value);
-			} else {
-				list.add(index, value);
+			// Insert results can arrive out of order. Reserve slots up to the original list index.
+			while (list.size() <= index) {
+				list.add(null);
 			}
+			list.set(index, value);
 
 			return list;
 		}
