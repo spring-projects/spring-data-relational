@@ -543,7 +543,6 @@ class JdbcAggregateChangeExecutionContext {
 			Assert.notNull(qualifier, "ListAggregator can't handle a null qualifier");
 
 			int index = (int) qualifier;
-			// Insert results can arrive out of order. Reserve slots up to the original list index.
 			while (list.size() <= index) {
 				list.add(null);
 			}
