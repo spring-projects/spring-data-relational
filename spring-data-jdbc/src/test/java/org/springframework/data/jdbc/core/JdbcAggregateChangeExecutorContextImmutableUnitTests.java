@@ -109,7 +109,7 @@ public class JdbcAggregateChangeExecutorContextImmutableUnitTests {
 
 		DbAction.InsertRoot<DummyEntity> rootInsert = new DbAction.InsertRoot<>(root, IdValueSource.GENERATED);
 		executionContext.executeInsertRoot(rootInsert);
-		executionContext.executeInsert(createInsert(rootInsert, "list", content, 1));
+		executionContext.executeInsert(createInsert(rootInsert, "list", content, 0));
 
 		List<DummyEntity> newRoots = executionContext.populateIdsIfNecessary();
 
