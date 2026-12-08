@@ -42,8 +42,6 @@ public class JdbcAggregateTemplateSchemaIntegrationTests {
 	@Autowired NamedParameterJdbcOperations jdbcTemplate;
 
 	@Test
-	@DisabledOnDatabase(DatabaseType.ORACLE) // #2362, ORA-04043: Object "OTHER" does not exist on multi-schema key
-																						// generation
 	public void insertFindUpdateDelete() {
 
 		DummyEntity entity = new DummyEntity();
