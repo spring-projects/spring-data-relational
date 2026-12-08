@@ -34,6 +34,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.sql.Column;
 import org.springframework.data.relational.core.sql.SqlIdentifier;
 import org.springframework.data.relational.core.sql.Table;
+
 /**
  * Unit tests for the construction of {@link org.springframework.data.relational.core.mapping.AggregatePath.ColumnInfos}
  *
@@ -86,14 +87,17 @@ class ColumnInfosUnitTests {
 		columnInfos.forEach((ap, ci) -> collector.add(ap.toDotPath() + "+" + ci.name()));
 		assertThat(collector).containsExactly("id.one+\"ONE\"", "id.two+\"TWO\"");
 	}
+
 	@Test
 	void toColumnListIsThreadSafeUnderConcurrentAccess() throws Exception {
 
 		int threads = 16;
+		int iterations = 50;
+
 		ExecutorService pool = Executors.newFixedThreadPool(threads);
 
 		try {
-			for (int iteration = 0; iteration < 50; iteration++) {
+			for (int iteration = 0; iteration < iterations; iteration++) {
 				AggregatePath.ColumnInfos columnInfos = basePath(DummyEntity.class).getTableInfo().idColumnInfos();
 				CyclicBarrier barrier = new CyclicBarrier(threads);
 				List<Future<List<Column>>> futures = new ArrayList<>(threads);
