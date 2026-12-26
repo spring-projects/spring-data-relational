@@ -64,6 +64,7 @@ import org.springframework.util.Assert;
  * @author Christoph Strobl
  * @author Myeonghyeon Lee
  * @author Chirag Tailor
+ * @author 박재홍
  * @see MappingContext
  * @see SimpleTypeHolder
  * @see CustomConversions
@@ -464,8 +465,15 @@ public class MappingJdbcConverter extends MappingRelationalConverter implements 
 			Association association = Association.detect(property, MappingJdbcConverter.this);
 
 			if (association != null && association.isComplexIdentifier()) {
-				return (T) readAggregate(this.context, accessor,
-						association.getRequiredTargetIdentifierEntity().getTypeInformation());
+
+				RelationalPersistentEntity<?> idEntity = association.getRequiredTargetIdentifierEntity();
+
+				if (property.isEmbedded() && !property.shouldCreateEmptyEmbedded()
+						&& !hasIdentifierValue(aggregatePath, idEntity)) {
+					return null;
+				}
+
+				return (T) readAggregate(this.context, accessor, idEntity.getTypeInformation());
 			}
 
 			if (property.isEntity()) {
@@ -498,6 +506,17 @@ public class MappingJdbcConverter extends MappingRelationalConverter implements 
 			}
 
 			return (T) delegate.getValue(aggregatePath);
+		}
+
+		private boolean hasIdentifierValue(AggregatePath path, RelationalPersistentEntity<?> idEntity) {
+
+			for (RelationalPersistentProperty part : idEntity) {
+				if (delegate.hasNonEmptyValue(path.append(part))) {
+					return true;
+				}
+			}
+
+			return false;
 		}
 
 		@Override
