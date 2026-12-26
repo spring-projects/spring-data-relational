@@ -53,6 +53,7 @@ import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
  * @author Jens Schauder
  * @author Mikhail Fedorov
  * @author Christoph Strobl
+ * @author Dongyeon Min
  */
 public class QueryMapperUnitTests {
 
@@ -340,6 +341,18 @@ public class QueryMapperUnitTests {
 		Condition condition = map(criteria);
 
 		assertThat(condition).hasToString("person.\"NAME\" NOT IN (?[:name], ?[:name1], ?[:name2])");
+	}
+
+	@Test
+	void shouldMapIsInWithIgnoreCase() {
+
+		Criteria criteria = Criteria.where("name").in("a", "b").ignoreCase(true);
+
+		assertThat(map(criteria)).hasToString("UPPER(person.\"NAME\") IN (UPPER(?[:name]), UPPER(?[:name1]))");
+
+		criteria = Criteria.where("name").notIn("a", "b").ignoreCase(true);
+
+		assertThat(map(criteria)).hasToString("UPPER(person.\"NAME\") NOT IN (UPPER(?[:name2]), UPPER(?[:name3]))");
 	}
 
 	@Test // GH-2208

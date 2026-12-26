@@ -62,6 +62,7 @@ import org.testcontainers.shaded.com.fasterxml.jackson.databind.node.TextNode;
  * @author Mingyuan Wu
  * @author Jens Schauder
  * @author Yan Qiang
+ * @author Dongyeon Min
  */
 class QueryMapperUnitTests {
 
@@ -373,6 +374,18 @@ class QueryMapperUnitTests {
 		BoundCondition bindings = map(criteria);
 
 		assertThat(bindings.getCondition()).hasToString("person.name IN (?[$1], ?[$2], ?[$3])");
+	}
+
+	@Test
+	void shouldMapIsInWithIgnoreCase() {
+
+		Criteria criteria = Criteria.where("name").in("a", "b").ignoreCase(true);
+
+		assertThat(map(criteria).getCondition()).hasToString("UPPER(person.name) IN (UPPER(?[$1]), UPPER(?[$2]))");
+
+		criteria = Criteria.where("name").notIn("a", "b").ignoreCase(true);
+
+		assertThat(map(criteria).getCondition()).hasToString("UPPER(person.name) NOT IN (UPPER(?[$1]), UPPER(?[$2]))");
 	}
 
 	@Test // GH-2208
