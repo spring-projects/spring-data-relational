@@ -61,6 +61,7 @@ import org.springframework.util.ClassUtils;
  * @author Manousos Mathioudakis
  * @author Jens Schauder
  * @author Yan Qiang
+ * @author Dongyeon Min
  */
 public class QueryMapper {
 
@@ -610,7 +611,7 @@ public class QueryMapper {
 				for (Object o : (Iterable<?>) mappedValue) {
 
 					BindMarker bindMarker = bindings.nextMarker(column.getName().getReference());
-					expressions.add(bind(o, valueType, bindings, bindMarker));
+					expressions.add(bind(o, valueType, bindings, bindMarker, ignoreCase));
 				}
 
 				condition = Conditions.in(columnExpression, expressions.toArray(new Expression[0]));
@@ -618,7 +619,7 @@ public class QueryMapper {
 			} else {
 
 				BindMarker bindMarker = bindings.nextMarker(column.getName().getReference());
-				Expression expression = bind(mappedValue, valueType, bindings, bindMarker);
+				Expression expression = bind(mappedValue, valueType, bindings, bindMarker, ignoreCase);
 
 				condition = Conditions.in(columnExpression, expression);
 			}

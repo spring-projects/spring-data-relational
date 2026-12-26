@@ -56,6 +56,7 @@ import org.springframework.util.ClassUtils;
  * @author Yan Qiang
  * @author Mikhail Fedorov
  * @author Christoph Strobl
+ * @author Dongyeon Min
  * @since 3.0
  */
 public class QueryMapper {
@@ -598,14 +599,14 @@ public class QueryMapper {
 
 				for (Object o : (Iterable<?>) mappedValue) {
 
-					expressions.add(bind(o, sqlType, parameterSource, column.getName().getReference()));
+					expressions.add(bind(o, sqlType, parameterSource, column.getName().getReference(), ignoreCase));
 				}
 
 				condition = Conditions.in(columnExpression, expressions.toArray(new Expression[0]));
 
 			} else {
 
-				Expression expression = bind(mappedValue, sqlType, parameterSource, column.getName().getReference());
+				Expression expression = bind(mappedValue, sqlType, parameterSource, column.getName().getReference(), ignoreCase);
 
 				condition = Conditions.in(columnExpression, expression);
 			}
